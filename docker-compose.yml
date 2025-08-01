@@ -1,0 +1,40 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  # The RAG Application Service
+  app:
+    build: .
+    container_name: rag_app
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./app:/code/app
+    environment:
+      # Pass API keys from a .env file to the container
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - HUGGINGFACEHUB_API_TOKEN=${HUGGINGFACEHUB_API_TOKEN}
+      # This ensures the app can find the Ollama service
+      - OLLAMA_HOST=ollama 
+    depends_on:
+      - ollama
+    networks:
+      - rag_network
+
+  # The Ollama Service
+  ollama:
+    image: ollama/ollama
+    container_name: ollama_service
+    volumes:
+      # This volume persists the downloaded models on your host machine
+      - ollama_data:/root/.ollama
+    networks:
+      - rag_network
+
+volumes:
+  ollama_data:
+
+networks:
+  rag_network:
+    driver: bridge
